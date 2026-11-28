@@ -1,4 +1,7 @@
 # based on: https://community.home-assistant.io/t/zwavejs-aeon-labs-aeotec-zw129-wallmote-due-all-scenes-supported/313610
+# Identify the button by Central Scene property key (001 top, 002 bottom).
+# Z-Wave JS 15.32.2 labels these scenes "Top Button" and "Bottom Button",
+# so a match on "Scene 001" / "Scene 002" no longer runs.
 blueprint:
   name: ZWaveJS - Aeotec WallMote 7 scene controller
   description: Perform actions when Aeotec WallMote 7 buttons are interacted with.
@@ -92,52 +95,52 @@ action:
     - choose:
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 001'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''001'' and trigger.event.data.value
             == ''KeyPressed'' }}'
         sequence: !input 'tap_top_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 002'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''002'' and trigger.event.data.value
             == ''KeyPressed'' }}'
         sequence: !input 'tap_bottom_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 001'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''001'' and trigger.event.data.value
             == ''KeyPressed2x'' }}'
         sequence: !input 'tap_top2x_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 002'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''002'' and trigger.event.data.value
             == ''KeyPressed2x'' }}'
         sequence: !input 'tap_bottom2x_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 001'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''001'' and trigger.event.data.value
             == ''KeyPressed3x'' }}'
         sequence: !input 'tap_top3x_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 002'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''002'' and trigger.event.data.value
             == ''KeyPressed3x'' }}'
         sequence: !input 'tap_bottom3x_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 001'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''001'' and trigger.event.data.value
             == ''KeyReleased'' }}'
         sequence: !input 'release_top_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 002'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''002'' and trigger.event.data.value
             == ''KeyReleased'' }}'
         sequence: !input 'release_bottom_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 001'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''001'' and trigger.event.data.value
             == ''KeyHeldDown'' }}'
         sequence: !input 'hold_top_actions'
       - conditions:
         - condition: template
-          value_template: '{{ trigger.event.data.label == ''Scene 002'' and trigger.event.data.value
+          value_template: '{{ trigger.event.data.property_key | string == ''002'' and trigger.event.data.value
             == ''KeyHeldDown'' }}'
         sequence: !input 'hold_bottom_actions'
       default:
