@@ -22,6 +22,7 @@ blueprint:
       - Cooldown before sending another notification
       - Silence timer for muting notifications via Actionable Notification (docs: [Mobile][2])
       - Configurable lovelace view from notification
+      - Extra actions to run on every ring (announcements, sirens, scripts, ...)
 
     ### Requirements
 
@@ -154,6 +155,17 @@ blueprint:
       default: ""
       selector:
         text:
+    extra_actions:
+      name: (Optional) Extra Actions
+      description: >
+        Actions to run on every doorbell ring, in addition to the notification
+        (for example a speaker announcement, a siren, or a script). They run in
+        parallel right after the first notification is sent, and are skipped when
+        the automation is run manually. Put any per-action conditions inside this
+        sequence. Note that the Cooldown timer starts once these actions finish.
+      default: []
+      selector:
+        action:
     debug_event_id:
       name: (Optional) Debug Event ID
       description: >
@@ -270,6 +282,12 @@ action:
           {% if input_silence_timer > 0 %}
           { "action": "{{ silence_action }}", "title": "Silence", "destructive": True },
           {% endif %}]
+  # extra user-defined actions, skipped for manual runs (e.g. testing notifications)
+  - choose:
+      - conditions: "{{ not is_manual }}"
+        sequence:
+          - parallel:
+              - sequence: !input extra_actions
   # send the notification twice, once with video and once without. Second one will replace the first
   # attaching a video to a notification can delay the notification
   - choose:
