@@ -1,0 +1,117 @@
+# The latest version can be found:
+# https://github.com/kdknigga/homeassistant_blueprints/blob/master/package_on_porch_announcement/package_on_porch_announcement.yaml
+blueprint:
+  name: Package on porch announcement
+  description: 'Announce on a speaker that a package is waiting on the porch.
+
+
+    Runs when someone arrives home to an empty house and then triggers a motion
+    sensor (e.g. in the kitchen) shortly after. The announcement is only made if
+    a package was detected while the house was empty, and the alarm is not
+    triggered.'
+  domain: automation
+  input:
+    people:
+      name: People
+      description: Person entities whose presence defines whether the house is
+        empty. The house counts as empty when all of them are away.
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    motion_sensor:
+      name: Motion sensor
+      description: Motion sensor that detects someone walking into the house after
+        arriving (e.g. the kitchen).
+      selector:
+        entity:
+          domain: binary_sensor
+          device_class: motion
+    package_event:
+      name: Package event
+      description: Event entity that fires when a package is detected on the porch.
+        Its state is the time of the latest detection.
+      selector:
+        entity:
+          domain: event
+    alarm_panel:
+      name: Alarm panel (optional)
+      description: If set, nothing is announced while this alarm panel is triggered.
+      default: ''
+      selector:
+        entity:
+          domain: alarm_control_panel
+    speaker:
+      name: Speaker
+      description: Media player to make the announcement on.
+      selector:
+        entity:
+          domain: media_player
+    tts_engine:
+      name: Text-to-speech engine
+      description: TTS entity used to generate the announcement.
+      selector:
+        entity:
+          domain: tts
+    message:
+      name: Message
+      description: What to announce.
+      default: There is a package on the front porch.
+      selector:
+        text:
+    motion_timeout:
+      name: Motion timeout
+      description: How long after arriving to wait for motion before giving up.
+      default: 10
+      selector:
+        number:
+          min: 1.0
+          max: 60.0
+          unit_of_measurement: min
+          mode: slider
+          step: 1.0
+mode: single
+max_exceeded: silent
+variables:
+  people: !input people
+  package_event: !input package_event
+  alarm_panel: !input alarm_panel
+  # Everyone other than the person who just arrived
+  others: "{{ expand(people) | rejectattr('entity_id', 'eq', trigger.entity_id) | list }}"
+  # The house became empty when the last person left. For the person who just
+  # arrived, that is when they left; for everyone else, when they last changed.
+  empty_since: "{{ ([trigger.from_state.last_changed] + others | map(attribute='last_changed') | list) | max }}"
+triggers:
+  - trigger: state
+    entity_id: !input people
+    from: not_home
+    to: home
+conditions:
+  - alias: Nobody else was home
+    condition: template
+    value_template: "{{ others | rejectattr('state', 'eq', 'not_home') | list | length == 0 }}"
+actions:
+  - alias: Wait for motion after arriving
+    wait_for_trigger:
+      - trigger: state
+        entity_id: !input motion_sensor
+        to: 'on'
+    timeout:
+      minutes: !input motion_timeout
+    continue_on_timeout: false
+  - alias: A package was detected while the house was empty
+    condition: template
+    value_template: >-
+      {% set detected = states(package_event) %}
+      {{ detected not in ['unknown', 'unavailable']
+         and as_datetime(detected) > empty_since }}
+  - alias: The alarm is not triggered
+    condition: template
+    value_template: "{{ alarm_panel == '' or not is_state(alarm_panel, 'triggered') }}"
+  - alias: Announce the package
+    action: tts.speak
+    target:
+      entity_id: !input tts_engine
+    data:
+      media_player_entity_id: !input speaker
+      message: !input message

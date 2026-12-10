@@ -21,3 +21,6 @@ Activate scenes with an Aeotec WallMote 7, including hold to dim
 
 ## [Appliance has Finished](https://github.com/kdknigga/homeassistant_blueprints/tree/master/appliance_has_finished/appliance_has_finished.yaml)
 Trigger things based on device electrical usage
+
+## [Package on Porch Announcement](https://github.com/kdknigga/homeassistant_blueprints/tree/master/package_on_porch_announcement/package_on_porch_announcement.yaml)
+Announce a package on the porch when you arrive home to an empty house and walk in
