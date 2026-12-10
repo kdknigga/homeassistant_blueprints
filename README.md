@@ -24,3 +24,6 @@ Trigger things based on device electrical usage
 
 ## [Package on Porch Announcement](https://github.com/kdknigga/homeassistant_blueprints/tree/master/package_on_porch_announcement/package_on_porch_announcement.yaml)
 Announce a package on the porch when you arrive home to an empty house and walk in
+
+## [UniFi Protect Doorbell Ring Notifications](https://github.com/kdknigga/homeassistant_blueprints/tree/master/unifiprotect_doorbell_ring_notification/unifiprotect_doorbell_ring_notification.yaml)
+Send a mobile notification when a UniFi Protect doorbell is rung, using the doorbell event entity (replaces the deprecated binary sensor). Based on AngellusMortis' blueprint.

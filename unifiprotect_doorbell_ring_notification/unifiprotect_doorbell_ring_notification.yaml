@@ -1,6 +1,7 @@
 blueprint:
   name: UniFi Protect Doorbell Ring Notifications
   domain: automation
+  source_url: https://raw.githubusercontent.com/kdknigga/homeassistant_blueprints/master/unifiprotect_doorbell_ring_notification/unifiprotect_doorbell_ring_notification.yaml
   description: |
     ## UniFi Protect Doorbell Ring Notifications
 
